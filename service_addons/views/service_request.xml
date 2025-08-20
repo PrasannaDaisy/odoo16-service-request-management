@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+         <!-- Form View -->
+        <record id="view_service_request_form" model="ir.ui.view">
+            <field name="name">service.request.form</field>
+            <field name="model">service.request</field>
+            <field name="arch" type="xml">
+                <form string="Service Request">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_assign" type="object" string="Assign" class="oe_stat_button" icon="fa-share"
+                                    groups="service_addons.group_service_manager"
+                                    attrs="{'invisible': [('state','in',['assigned','in_progress','done'])]}"/>
+                            <button name="action_start" type="object" string="Start" class="oe_stat_button" icon="fa-play"
+                                    attrs="{'invisible': [('state','not in',['draft','assigned'])]}"/>
+                            <button name="action_done" type="object" string="Done" class="oe_stat_button" icon="fa-check"
+                                    attrs="{'invisible': [('state','in',['done'])]}"/>
+                            <button name="action_cancel" type="object" string="Cancel" class="oe_stat_button" icon="fa-ban"
+                                    attrs="{'invisible': [('state','in',['cancelled','done'])]}"/>
+                            <button name="action_reset_to_draft" type="object" string="Reset to Draft" class="oe_stat_button" icon="fa-undo"
+                                    attrs="{'invisible': [('state','!=','cancelled')]}"/>
+                        </div>
+
+                        <group>
+                            <group>
+                                <field name="name" readonly="1"/>
+                                <field name="customer_id" attrs="{'readonly': [('state','=','done')]}" options="{'no_open': True, 'no_create': True}"/>
+                                <field name="request_date" attrs="{'readonly': [('state','=','done')]}"/>
+                                <field name="category" attrs="{'readonly': [('state','=','done')]}"/>
+                                <field name="priority" attrs="{'readonly': [('state','=','done')]}"/>
+                            </group>
+                            <group>
+                                <field name="state" widget="statusbar" statusbar_visible="draft,assigned,in_progress,done,cancelled"/>
+                                <field name="assigned_to" groups="service_addons.group_service_manager" attrs="{'readonly': [('state','=','done')]}" options="{'no_open': True, 'no_create': True}"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="description" attrs="{'readonly': [('state','=','done')]}"/>
+                        </group>
+                    </sheet>
+                     <div class="oe_chatter">
+                        <field name="message_follower_ids" widget="mail_followers"/>
+                        <field name="activity_ids" widget="mail_activity"/>
+                        <field name="message_ids" widet="mail_thread" options="{'post_refresh': 'recipients'}"/>
+
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- Tree View -->
+        <record id="view_service_request_tree" model="ir.ui.view">
+            <field name="name">service.request.tree</field>
+            <field name="model">service.request</field>
+            <field name="arch" type="xml">
+              <tree  default_order="name asc">
+<!--                    <field name="sequence" widget="handle"/>-->
+                    <field name="name"/>
+                    <field name="customer_id" options="{'no_open': True, 'no_create': True}"/>
+                    <field name="request_date"/>
+                    <field name="category"/>
+                   <field name="priority"
+                       widget="badge"
+                       decoration-success="priority == 'low'"
+                       decoration-warning="priority == 'medium'"
+                       decoration-danger="priority == 'high'"/>
+                    <field name="assigned_to" options="{'no_open': True, 'no_create': True}"/>
+                    <field name="state"
+                       widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-info="state == 'assigned'"
+                       decoration-danger="state == 'cancelled'"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Kanban View -->
+        <record id="view_service_request_kanban" model="ir.ui.view">
+            <field name="name">service.request.kanban</field>
+            <field name="model">service.request</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="state" class="o_kanban_small_column">
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_global_click o_kanban_record">
+                                <div class="o_kanban_details">
+                                    <strong><field name="name"/></strong>
+                                    <div><b>Customer:</b><field name="customer_id"/></div>
+                                    <div>
+                                        <b>Category:</b> <field name="category"/> <br/><b>Date:</b> <field name="request_date"/>
+                                    </div>
+                                    <div t-if="record.assigned_to.raw_value">
+                                        <b>Assigned To:</b><field name="assigned_to"/>
+                                    </div>
+                                    <div class="mt8"><b>Description:</b><field name="description"/></div>
+                                    <div class="mt8">
+                                        <b>Priority:</b> <field name="priority"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Search View with Filters -->
+        <record id="view_service_request_search" model="ir.ui.view">
+            <field name="name">service.request.search</field>
+            <field name="model">service.request</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="customer_id"/>
+                    <field name="assigned_to"/>
+
+                    <group expand="0" string="Group By">
+                        <filter name="state_group" string="Status" context="{'group_by': 'state'}"/>
+                        <filter name="category_group" string="Category" context="{'group_by': 'category'}"/>
+                        <filter name="priority_group" string="Priority" context="{'group_by': 'priority'}"/>
+                    </group>
+
+                    <separator/>
+
+                    <filter string="Draft" name="filter_draft" domain="[('state','=','draft')]"/>
+                    <filter string="Assigned" name="filter_assigned" domain="[('state','=','assigned')]"/>
+                    <filter string="In Progress" name="filter_in_progress" domain="[('state','=','in_progress')]"/>
+                    <filter string="Done" name="filter_done" domain="[('state','=','done')]"/>
+                    <filter string="Cancelled" name="filter_cancelled" domain="[('state','=','cancelled')]"/>
+                </search>
+            </field>
+        </record>
+
+         <!-- Window Action -->
+        <record id="action_service_requests" model="ir.actions.act_window">
+            <field name="name">Service Requests</field>
+            <field name="res_model">service.request</field>
+            <field name="view_mode">tree,form,kanban,search</field>
+            <field name="context">{'search_default_groupby_state': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Create your first service request</p>
+            </field>
+        </record>
+    </data>
+</odoo>

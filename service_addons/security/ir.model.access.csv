@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_service_request_user,access.service.request.user,model_service_request,base.group_user,1,1,1,0
+access_service_request_manager,access.service.request.manager,model_service_request,service_addons.group_service_manager,1,1,1,1
+
+access_service_request_report_wizard,access.service.request.report.wizard,model_service_request_report_wizard,,1,1,1,1

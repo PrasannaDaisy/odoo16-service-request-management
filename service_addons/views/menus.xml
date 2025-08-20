@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- App Menu -->
+        <menuitem id="menu_service_root" name="Service" sequence="10"/>
+
+        <!-- Submenus -->
+        <menuitem id="menu_service_requests" name="Service Requests" parent="menu_service_root" sequence="10" action="service_addons.action_service_requests"/>
+        <menuitem id="menu_service_dashboard" name="Dashboard" parent="menu_service_root" sequence="11" action="service_addons.action_service_dashboard"/>
+    </data>
+</odoo>

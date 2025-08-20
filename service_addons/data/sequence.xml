@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="seq_service_request" model="ir.sequence">
+            <field name="name">Service Request</field>
+            <field name="code">service.request</field>
+            <field name="prefix">SRQ</field>
+            <field name="padding">4</field>
+            <field name="implementation">standard</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,49 @@
+<odoo>
+    <record id="view_service_request_report_wizard" model="ir.ui.view">
+        <field name="name">service.request.report.wizard.form</field>
+        <field name="model">service.request.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Service Request Report">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <label for ="draft" string ="Status" />
+							<div class ="o_row">
+								<field name="draft" options="{'horizontal': True}"/>
+									<span>Draft</span>
+								<field name="assigned" options="{'horizontal': True}"/>
+									<span>Assigned</span>
+								<field name="in_progress" options="{'horizontal': True}"/>
+									<span>Inprogress</span>
+								<field name="done" options="{'horizontal': True}"/>
+									<span>Done</span>
+                                <field name="cancelled" options="{'horizontal': True}"/>
+									<span>Cancelled</span>
+							</div>
+                    </group>
+                </group>
+                <footer>
+                    <button name="get_pdf_report" type="object" string="Export(PDF)" class="btn-primary"/>
+                    <button name="get_xls_report" type="object" string="Export(XLS)" class="btn-primary"/>
+
+                    <button class="btn-danger" special="cancel" string="Cancel" />
+                </footer>
+                <field name="download_file" filename="download_filename"
+           widget="download" readonly="1"/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_service_request_report_wizard" model="ir.actions.act_window">
+        <field name="name">Service Request</field>
+        <field name="res_model">service.request.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_service_request_report"
+              name="Reports"
+              parent="menu_service_root" sequence="12"
+              action="action_service_request_report_wizard"/>
+</odoo>

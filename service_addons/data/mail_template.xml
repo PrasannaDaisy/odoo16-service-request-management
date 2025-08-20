@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+   <data noupdate="1">
+        <record id="mail_template_service_assigned" model="mail.template">
+            <field name="name">Service Request Assigned</field>
+            <field name="model_id" ref="model_service_request"/>
+            <field name="subject">Service Request ${object.name} Assigned to You</field>
+            <field name="email_from">info@yourcompany.com</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+               <p>Hello ${object.assigned_to.name},</p>
+
+                <p>The following service request has been assigned to you:</p>
+
+                <p>
+                <b>Request #:</b> ${object.name}<br/>
+                <b>Customer:</b> ${object.customer_id.display_name}<br/>
+                <b>Date:</b> ${object.request_date and object.request_date.strftime('%d/%m/%Y') or ''}<br/>
+                <b>Category:</b> ${object.get_selection_label('category')}<br/>
+                <b>Priority:</b> ${object.get_selection_label('priority')}<br/>
+                <b>Description:</b> ${object.description or ''}<br/>
+                </p>
+
+                <p>Regards,<br/>Odoo</p>
+            </field>
+        </record>
+    </data>
+</odoo>

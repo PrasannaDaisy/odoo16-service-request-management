@@ -1,0 +1,106 @@
+<odoo>
+    <report
+        id="service_request_report_action"
+        string="Service Request Report"
+        model="service.request.report.wizard"
+        report_type="qweb-pdf"
+        name="service_addons.service_request_report_template"
+        file="service_addons.service_request_report_template"
+        print_report_name="'Service Request'"
+    />
+
+     <template id="service_request_report_template">
+        <t t-call="web.html_container">
+            <t t-set="company" t-value="user.company_id"/>
+            <div class="text-center" style="margin-bottom:15px;">
+                <div class="title1"><t t-esc="company.name"/></div>
+                <div class="title2 pt-2">
+                    <t t-esc="', '.join(list(filter(lambda val: val, [company.street, company.city, company.state_id.display_name,company.country_id.name])))"/>
+                    <t t-if="company.zip"> - <t t-esc="company.zip"/></t>
+                </div>
+            </div>
+<!--            <t t-call="web.external_layout">-->
+
+                <t t-foreach="docs" t-as="o">
+                     <div class="page">
+                            <h4 class="text-center"> Service Request <t
+                                    t-if="o.date_from != o.date_to"> (<span t-field="o.date_from"
+                                        t-options='{"format":"dd-MM-yyyy"}' /> to <span
+                                        t-field="o.date_to" t-options='{"format":"dd-MM-yyyy"}' />) </t>
+                                <t
+                                    t-else="">on <span t-field="o.date_from"
+                                        t-options='{"format":"dd-MM-yyyy"}' /></t>
+                            </h4>
+                          <style>
+                                table {
+                                    width: 100%;
+                                    border-collapse: collapse;
+                                }
+                                th, td {
+                                    border: 1px solid black;
+                                    padding: 4px;
+                                    text-align: center;
+                                    font-size: 12px;
+                                }
+                                th {
+                                    background-color: #f2f2f2;
+                                }
+                            </style>
+                            <table>
+                                 <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Request</th>
+                                        <th>Customer</th>
+                                        <th>Date</th>
+                                        <th>Category</th>
+                                        <th>Assigned To</th>
+                                        <th>Status</th>
+                                        <th>Priority</th>
+                                    </tr>
+                                 </thead>
+                                <tbody>
+                                    <t t-set="no" t-value="1" />
+                                    <t t-foreach="records.sorted(key=lambda r: r.name)" t-as="rec">
+                                        <tr>
+                                            <td class="text-center">
+                                                <span t-esc="no" />
+                                            </td>
+                                            <td>
+                                                <t t-esc="rec.name" />
+                                            </td>
+                                            <td>
+                                                <t t-esc="rec.customer_id.display_name" />
+                                            </td>
+
+                                            <td class="text-center">
+                                                <span t-esc="rec.request_date.strftime('%d-%m-%Y')" />
+                                            </td>
+                                             <td class="text-center">
+                                                <span t-field="rec.category" />
+                                            </td>
+                                            <td>
+                                                <t t-if="rec.assigned_to.name">
+                                                    <t t-esc="rec.assigned_to.name" />
+                                                </t>
+                                                <t t-else="">
+                                                    <span>-</span>
+                                                </t>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-field="rec.state" />
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-field="rec.priority" />
+                                            </td>
+                                        </tr>
+                                        <t t-set="no" t-value="no+1" />
+                                    </t>
+                                </tbody>
+                            </table>
+                     </div>
+                </t>
+<!--            </t>-->
+        </t>
+    </template>
+</odoo>
